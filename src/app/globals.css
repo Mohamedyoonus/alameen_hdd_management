@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Brand navy, taken from the logo. Used as bg-navy-950, text-navy-900, etc. */
+@theme {
+  --color-navy-950: #050c1f;
+  --color-navy-900: #0a1631;
+  --color-navy-800: #112147;
+  --color-navy-700: #1b2f5f;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+
+  body {
+    background-color: #f4f6fb;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* Reusable styles for inputs and buttons. */
+@layer components {
+  /* Light input (forms in popups) */
+  .input {
+    @apply h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-base text-slate-900 shadow-xs transition-colors placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/15 focus:outline-none sm:text-sm;
+  }
+
+  /* Dark input (navbar filters) */
+  .input-dark {
+    @apply h-10 w-full rounded-lg border border-white/10 bg-white/[0.06] px-3 text-base text-white transition-colors placeholder:text-slate-400 hover:border-white/20 focus:border-sky-400/60 focus:bg-white/10 focus:ring-4 focus:ring-sky-400/15 focus:outline-none sm:text-sm;
+    color-scheme: dark;
+  }
+
+  .input-dark option {
+    background-color: var(--color-navy-800);
+    color: #fff;
+  }
+
+  .label {
+    @apply mb-1.5 block text-sm font-medium text-slate-700;
+  }
+
+  .btn-primary {
+    @apply inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 text-sm font-medium whitespace-nowrap text-white shadow-[0_6px_16px_-6px_rgba(37,99,235,0.7)] transition-colors hover:bg-blue-500;
+  }
+
+  .btn-secondary {
+    @apply inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 text-sm font-medium whitespace-nowrap text-slate-700 shadow-xs transition-colors hover:border-slate-300 hover:bg-slate-50;
+  }
+
+  /* Button on the dark navbar */
+  .btn-dark {
+    @apply inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-white/10 bg-white/[0.06] px-4 text-sm font-medium whitespace-nowrap text-slate-100 transition-colors hover:border-white/20 hover:bg-white/10;
+  }
+
+  .btn-danger {
+    @apply inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-red-600 px-4 text-sm font-medium whitespace-nowrap text-white shadow-[0_6px_16px_-6px_rgba(220,38,38,0.6)] transition-colors hover:bg-red-500;
+  }
+}
