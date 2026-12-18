@@ -54,6 +54,9 @@ export default function CloneManager({ initialDrives, initialClones }) {
   // Which popup is open: "drive", "editDrive", "deleteDrive", "clone" or null
   const [openForm, setOpenForm] = useState(null);
 
+  // Phone menu (☰) with the brand/date filters and the add buttons.
+  const [menuOpen, setMenuOpen] = useState(false);
+
   const [toast, setToast] = useState(null);
   const toastTimer = useRef(null);
 
@@ -203,12 +206,21 @@ export default function CloneManager({ initialDrives, initialClones }) {
     setDate("");
   }
 
+  // Add buttons: open the form and close the phone menu.
+  function openFormFromMenu(name) {
+    setMenuOpen(false);
+    setOpenForm(name);
+  }
+
   return (
     <>
-      {/* Navbar + drives row stay at the top while scrolling.
-          On phones the navbar is tall, so only the drives row stays. */}
-      <div className="contents md:sticky md:top-0 md:z-30 md:block">
+      {/* Tablet/desktop: the app fills the whole screen and only the clone list scrolls.
+          Phones: the page scrolls normally and the drives row stays at the top. */}
+      <div className="md:flex md:h-dvh md:flex-col md:overflow-hidden">
         <Header
+          menuOpen={menuOpen}
+          onToggleMenu={() => setMenuOpen((open) => !open)}
+          filtersActive={brand !== "all" || date !== ""}
           filters={
             <SearchFilters
               search={search}
@@ -219,15 +231,16 @@ export default function CloneManager({ initialDrives, initialClones }) {
               date={date}
               onDateChange={setDate}
               onClear={clearFilters}
+              menuOpen={menuOpen}
             />
           }
           actions={
-            <div className="grid grid-cols-2 gap-2 sm:flex">
-              <button type="button" onClick={() => setOpenForm("drive")} className="btn-dark">
+            <div className="grid grid-cols-2 gap-2 md:flex">
+              <button type="button" onClick={() => openFormFromMenu("drive")} className="btn-dark">
                 <Plus className="h-4 w-4" />
                 Add HDD/SSD
               </button>
-              <button type="button" onClick={() => setOpenForm("clone")} className="btn-primary">
+              <button type="button" onClick={() => openFormFromMenu("clone")} className="btn-primary">
                 <Plus className="h-4 w-4" />
                 Add Clone
               </button>
@@ -236,8 +249,8 @@ export default function CloneManager({ initialDrives, initialClones }) {
         />
 
         {/* Totals + drives, all in one line (scrolls sideways when there are many) */}
-        <div className="sticky top-0 z-20 border-b border-white/10 bg-navy-900/95 shadow-[0_10px_30px_-15px_rgba(5,12,31,0.6)] backdrop-blur md:static">
-          <div className="mx-auto flex max-w-7xl gap-2 overflow-x-auto px-4 py-2.5 [scrollbar-color:rgba(255,255,255,0.2)_transparent] [scrollbar-width:thin] sm:px-6 lg:px-8">
+        <div className="sticky top-0 z-20 border-b border-white/10 bg-navy-900/95 shadow-[0_10px_30px_-15px_rgba(5,12,31,0.6)] backdrop-blur md:static md:shrink-0">
+          <div className="flex gap-2 overflow-x-auto px-4 py-2.5 [scrollbar-color:rgba(255,255,255,0.2)_transparent] [scrollbar-width:thin] sm:px-6 lg:px-8">
             <DashboardCard icon={HardDrive} label="Total HDD/SSD" value={drives.length} />
             <DashboardCard
               icon={Copy}
@@ -269,13 +282,11 @@ export default function CloneManager({ initialDrives, initialClones }) {
             )}
           </div>
         </div>
-      </div>
 
-      <main className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
-        {/* Clone list */}
-        <section>
-          <div className="overflow-hidden rounded-2xl bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_12px_32px_-16px_rgba(15,23,42,0.18)] ring-1 ring-slate-200/80">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-4 sm:px-5">
+        <main className="px-3 py-4 sm:px-6 sm:py-5 md:flex md:min-h-0 md:flex-1 md:flex-col lg:px-8">
+          {/* Clone list — fills the remaining screen height on tablet/desktop */}
+          <section className="flex flex-col overflow-hidden rounded-2xl bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_12px_32px_-16px_rgba(15,23,42,0.18)] ring-1 ring-slate-200/80 md:min-h-0 md:flex-1">
+            <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-4 sm:px-5">
               <div className="flex min-w-0 items-center gap-3">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-blue-600 to-sky-500 text-white shadow-[0_6px_16px_-6px_rgba(37,99,235,0.7)]">
                   {selectedDrive ? <HardDrive className="h-5 w-5" /> : <Layers className="h-5 w-5" />}
@@ -326,9 +337,9 @@ export default function CloneManager({ initialDrives, initialClones }) {
               onDelete={handleDeleteClone}
               emptyMessage={emptyMessage}
             />
-          </div>
-        </section>
-      </main>
+          </section>
+        </main>
+      </div>
 
       {openForm === "drive" && (
         <Modal title="Add HDD/SSD" onClose={() => setOpenForm(null)}>

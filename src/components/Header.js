@@ -1,12 +1,15 @@
 import Image from "next/image";
+import { Menu, X } from "lucide-react";
 
-// Top navbar: logo + app name, filters and the add buttons.
-// Desktop: one line. Tablet: name + buttons, filters below. Phone: everything stacked.
-export default function Header({ filters, actions }) {
+// Top navbar: logo + app name, search/filters and the add buttons.
+// Desktop: one line. Tablet: name + buttons, then search and filters.
+// Phone: name + ☰ button, then search. Filters and add buttons open from the ☰ menu.
+export default function Header({ filters, actions, menuOpen, onToggleMenu, filtersActive }) {
   return (
-    <header className="border-b border-white/5 bg-navy-950">
-      <div className="mx-auto grid max-w-7xl gap-3 px-4 py-3 sm:grid-cols-[1fr_auto] sm:items-center sm:px-6 lg:px-8 xl:grid-cols-[auto_1fr_auto] xl:gap-5">
-        <div className="flex min-w-0 items-center gap-3">
+    <header className="border-b border-white/5 bg-navy-950 md:shrink-0">
+      <div className="grid grid-cols-[1fr_auto] items-center gap-3 px-4 py-3 sm:px-6 lg:px-8 xl:grid-cols-[auto_1fr_auto] xl:gap-5">
+        {/* Logo + name */}
+        <div className="col-start-1 row-start-1 flex min-w-0 items-center gap-3">
           <Image
             src="/logo.png"
             alt="Logo"
@@ -23,9 +26,35 @@ export default function Header({ filters, actions }) {
           </div>
         </div>
 
-        <div className="sm:col-start-2 xl:col-start-3 xl:row-start-1">{actions}</div>
+        {/* ☰ menu button (phones only). The dot means a brand/date filter is on. */}
+        <button
+          type="button"
+          onClick={onToggleMenu}
+          aria-expanded={menuOpen}
+          aria-controls="menu-filters menu-actions"
+          aria-label={menuOpen ? "Close menu" : "Open menu"}
+          className="btn-dark relative col-start-2 row-start-1 px-3 md:hidden"
+        >
+          {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          {filtersActive && !menuOpen && (
+            <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-sky-400" />
+          )}
+        </button>
 
-        <div className="sm:col-span-2 xl:col-span-1 xl:col-start-2 xl:row-start-1">{filters}</div>
+        {/* Search + filters */}
+        <div className="col-span-2 row-start-2 xl:col-span-1 xl:col-start-2 xl:row-start-1">
+          {filters}
+        </div>
+
+        {/* Add buttons: inside the ☰ menu on phones, top right on tablet, right side on desktop */}
+        <div
+          id="menu-actions"
+          className={`col-span-2 row-start-3 md:col-span-1 md:col-start-2 md:row-start-1 md:block xl:col-start-3 ${
+            menuOpen ? "block" : "hidden"
+          }`}
+        >
+          {actions}
+        </div>
       </div>
     </header>
   );

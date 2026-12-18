@@ -22,6 +22,10 @@ const BRAND_DOT_COLORS = {
   Toshiba: "bg-red-700",
 };
 
+// Column title cell. On tablet/desktop the titles stay fixed while the list scrolls.
+const TH =
+  "bg-slate-50 px-3 py-3 shadow-[inset_0_-1px_0_var(--color-slate-200)] sm:px-5 md:sticky md:top-0 md:z-10";
+
 // Clone list: S.No, Clone Name, HDD/SSD, Clone Date, plus Edit/Delete buttons.
 // Pass the clones already filtered and sorted in the order to show.
 export default function CloneTable({
@@ -48,7 +52,7 @@ export default function CloneTable({
 
   if (clones.length === 0) {
     return (
-      <div className="flex flex-col items-center px-6 py-16 text-center">
+      <div className="flex flex-col items-center px-6 py-16 text-center md:flex-1 md:justify-center">
         <span className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-50 text-blue-500 ring-8 ring-blue-50/50">
           <Inbox className="h-6 w-6" />
         </span>
@@ -60,23 +64,24 @@ export default function CloneTable({
 
   return (
     <>
-      <div className="overflow-x-auto">
+      {/* On tablet/desktop this box fills the card and scrolls; the column titles stay on top. */}
+      <div className="overflow-x-auto md:min-h-0 md:flex-1 md:overflow-y-auto">
         <table className="min-w-full text-sm">
           <thead>
-            <tr className="border-b border-slate-100 bg-slate-50/70 text-left text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
-              <th scope="col" className="w-14 px-3 py-3 sm:w-16 sm:px-5">
+            <tr className="text-left text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
+              <th scope="col" className={`${TH} w-12 sm:w-16`}>
                 S.No
               </th>
-              <th scope="col" className="px-3 py-3 sm:px-5">
+              <th scope="col" className={TH}>
                 Clone Name
               </th>
-              <th scope="col" className="px-3 py-3 sm:px-5">
+              <th scope="col" className={`${TH} hidden sm:table-cell`}>
                 HDD/SSD
               </th>
-              <th scope="col" className="px-3 py-3 sm:px-5">
+              <th scope="col" className={`${TH} hidden sm:table-cell`}>
                 Clone Date
               </th>
-              <th scope="col" className="px-3 py-3 text-right sm:px-5">
+              <th scope="col" className={`${TH} text-right`}>
                 <span className="sr-only">Actions</span>
               </th>
             </tr>
@@ -91,7 +96,7 @@ export default function CloneTable({
                   <td className="px-3 py-2.5 sm:px-5">
                     <p className="font-medium text-slate-900">{clone.name}</p>
                     {brand !== "Other" && (
-                      <p className="mt-0.5 flex items-center gap-1.5 text-xs text-slate-500">
+                      <p className="mt-0.5 hidden items-center gap-1.5 text-xs text-slate-500 sm:flex">
                         <span
                           aria-hidden="true"
                           className={`h-1.5 w-1.5 rounded-full ${BRAND_DOT_COLORS[brand] ?? "bg-slate-400"}`}
@@ -99,8 +104,27 @@ export default function CloneTable({
                         {brand}
                       </p>
                     )}
+                    {/* Phones: brand, drive and date in one small line under the name */}
+                    <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 sm:hidden">
+                      {brand !== "Other" && (
+                        <span className="flex items-center gap-1">
+                          <span
+                            aria-hidden="true"
+                            className={`h-1.5 w-1.5 rounded-full ${BRAND_DOT_COLORS[brand] ?? "bg-slate-400"}`}
+                          />
+                          {brand}
+                        </span>
+                      )}
+                      {drive && (
+                        <span className="inline-flex items-center gap-1 rounded bg-blue-50 px-1.5 py-0.5 font-semibold text-blue-700 ring-1 ring-blue-100 ring-inset">
+                          <HardDrive className="h-3 w-3 text-blue-500" />
+                          {drive.name}
+                        </span>
+                      )}
+                      <span className="tabular-nums">{formatDate(clone.date)}</span>
+                    </p>
                   </td>
-                  <td className="px-3 py-2.5 whitespace-nowrap sm:px-5">
+                  <td className="hidden px-3 py-2.5 whitespace-nowrap sm:table-cell sm:px-5">
                     {drive && (
                       <>
                         <span className="inline-flex items-center gap-1.5 rounded-md bg-blue-50 px-2 py-1 text-xs font-semibold text-blue-700 ring-1 ring-blue-100 ring-inset">
@@ -113,7 +137,7 @@ export default function CloneTable({
                       </>
                     )}
                   </td>
-                  <td className="px-3 py-2.5 whitespace-nowrap text-slate-600 tabular-nums sm:px-5">
+                  <td className="hidden px-3 py-2.5 whitespace-nowrap text-slate-600 tabular-nums sm:table-cell sm:px-5">
                     {formatDate(clone.date)}
                   </td>
                   <td className="px-3 py-2.5 sm:px-5">
