@@ -2,7 +2,7 @@
 
 A single-page app for keeping track of HDD/SSD drives and the clone images saved on them.
 
-Built with Next.js (App Router, JavaScript), Tailwind CSS and Supabase. The app is locked with a password.
+Built with Next.js (App Router, JavaScript), Tailwind CSS and Supabase.
 
 ## Run on your computer
 
@@ -20,12 +20,10 @@ Built with Next.js (App Router, JavaScript), Tailwind CSS and Supabase. The app 
    ```bash
    SUPABASE_URL=https://<your-project-id>.supabase.co
    SUPABASE_SECRET_KEY=sb_secret_...
-   APP_PASSWORD=choose-a-strong-password
    ```
 
    - `SUPABASE_URL`: Supabase → Project Settings → Data API → Project URL
    - `SUPABASE_SECRET_KEY`: Supabase → Project Settings → API Keys → Secret key
-   - `APP_PASSWORD`: the password people type to open the app
 
    This file is private and is not committed to git.
 
@@ -38,5 +36,5 @@ Built with Next.js (App Router, JavaScript), Tailwind CSS and Supabase. The app 
 ## Deploy on Vercel
 
 1. In Vercel choose **Add New → Project** and import this GitHub repository.
-2. Under **Environment Variables**, add `SUPABASE_URL`, `SUPABASE_SECRET_KEY` and `APP_PASSWORD`.
+2. Under **Environment Variables**, add `SUPABASE_URL` and `SUPABASE_SECRET_KEY`.
 3. Click **Deploy**. Every push to `main` deploys again automatically.

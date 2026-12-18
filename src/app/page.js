@@ -3,8 +3,6 @@ import Image from "next/image";
 import { connection } from "next/server";
 import CloneManager from "@/components/CloneManager";
 import DatabaseNotice from "@/components/DatabaseNotice";
-import LoginScreen from "@/components/LoginScreen";
-import { isLoggedIn, isPasswordConfigured } from "@/lib/auth";
 import { loadData } from "@/lib/db";
 
 export default function HomePage() {
@@ -15,14 +13,9 @@ export default function HomePage() {
   );
 }
 
-// Checks the password, then reads fresh drives and clones from the database on every visit.
+// Reads fresh drives and clones from the database on every visit.
 async function AppWithData() {
   await connection();
-
-  if (!(await isLoggedIn())) {
-    return <LoginScreen configured={isPasswordConfigured()} />;
-  }
-
   const result = await loadData();
 
   if (result.error) {

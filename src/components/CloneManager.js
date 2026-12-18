@@ -1,14 +1,12 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { useRouter } from "next/navigation";
-import { Copy, HardDrive, Layers, LogOut, Pencil, Plus, Trash2 } from "lucide-react";
+import { Copy, HardDrive, Layers, Pencil, Plus, Trash2 } from "lucide-react";
 import {
   createClone,
   createDrive,
   deleteClone,
   deleteDrive,
-  logout,
   updateClone,
   updateDrive,
 } from "@/app/actions";
@@ -44,7 +42,6 @@ async function run(action, ...args) {
 // The whole app screen. Drives and clones are loaded from the database by the page,
 // and every change is saved to the database before the screen updates.
 export default function CloneManager({ initialDrives, initialClones }) {
-  const router = useRouter();
   const [drives, setDrives] = useState(initialDrives);
   const [clones, setClones] = useState(initialClones);
   const [selectedDriveId, setSelectedDriveId] = useState("all");
@@ -192,13 +189,6 @@ export default function CloneManager({ initialDrives, initialClones }) {
     showToast(`"${cloneToDelete.name}" was deleted.`);
   }
 
-  // ---------- Logout ----------
-
-  async function handleLogout() {
-    await run(logout);
-    router.refresh(); // shows the password screen again
-  }
-
   // ---------- Filters ----------
 
   // Searching looks through the clones on every drive.
@@ -232,7 +222,7 @@ export default function CloneManager({ initialDrives, initialClones }) {
             />
           }
           actions={
-            <div className="grid grid-cols-[1fr_1fr_auto] gap-2 sm:flex">
+            <div className="grid grid-cols-2 gap-2 sm:flex">
               <button type="button" onClick={() => setOpenForm("drive")} className="btn-dark">
                 <Plus className="h-4 w-4" />
                 Add HDD/SSD
@@ -240,15 +230,6 @@ export default function CloneManager({ initialDrives, initialClones }) {
               <button type="button" onClick={() => setOpenForm("clone")} className="btn-primary">
                 <Plus className="h-4 w-4" />
                 Add Clone
-              </button>
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="btn-dark px-3"
-                aria-label="Log out"
-                title="Log out"
-              >
-                <LogOut className="h-4 w-4" />
               </button>
             </div>
           }

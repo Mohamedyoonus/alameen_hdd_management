@@ -1,40 +1,17 @@
 "use server";
 
-// Server Actions: login/logout, and every add / edit / delete saved to Supabase.
+// Server Actions: every add / edit / delete is saved to Supabase here.
 // Each function returns either the saved record or { error: "message" }.
 
-import { endSession, isCorrectPassword, isLoggedIn, isPasswordConfigured, startSession } from "@/lib/auth";
 import { getDb, toClone, toDrive } from "@/lib/db";
 
 const NOT_CONNECTED = "The database is not connected. Add your Supabase keys to the settings.";
-const NOT_LOGGED_IN = "You are logged out. Please reload the page and log in again.";
 
-// Every data action starts here: only logged-in users can reach the database.
+// Every data action starts here.
 async function openDb() {
-  if (!(await isLoggedIn())) return { accessError: NOT_LOGGED_IN };
   const db = getDb();
   if (!db) return { accessError: NOT_CONNECTED };
   return { db };
-}
-
-// ---------- Login ----------
-
-export async function login(password) {
-  if (!isPasswordConfigured()) {
-    return { error: "No password is set up yet. Add APP_PASSWORD to the settings." };
-  }
-  if (!isCorrectPassword(password)) {
-    // Small delay makes guessing passwords slower.
-    await new Promise((resolve) => setTimeout(resolve, 800));
-    return { error: "Wrong password. Please try again." };
-  }
-  await startSession();
-  return { ok: true };
-}
-
-export async function logout() {
-  await endSession();
-  return { ok: true };
 }
 
 function cleanText(value, maxLength) {
